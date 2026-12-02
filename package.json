@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "npm --prefix backend run dev",
+    "create-admin": "npm --prefix backend run create-admin",
+    "seed": "npm --prefix backend run seed",
     "build": "vite build",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",

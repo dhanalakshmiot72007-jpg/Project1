@@ -1,0 +1,243 @@
+/* ==========================================================================
+   BESTSELLERS SECTION — JEA HAUTE JOAILLERIE
+   ========================================================================== */
+
+.jea-bestsellers-section {
+  background-color: #FFFDF9;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding: 3.5rem 2.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow: 
+    0 20px 50px -15px rgba(74, 7, 24, 0.05),
+    0 4px 15px -5px rgba(0, 0, 0, 0.02),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+.jea-bestsellers-section::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: -5%;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.065) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.jea-bestsellers-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.jea-bestsellers-header {
+  text-align: center;
+  max-width: 840px;
+  margin: 0 auto 2.75rem auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jea-bestsellers-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #6D1028;
+  margin-bottom: 1.15rem;
+}
+
+.jea-bestsellers-eyebrow-line {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #aa820a, #d4af37, transparent);
+  display: inline-block;
+}
+
+.jea-bestsellers-eyebrow-sparkle {
+  color: #d4af37;
+  font-size: 0.8rem;
+}
+
+.jea-bestsellers-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #1a1a1c;
+  letter-spacing: -0.015em;
+  margin-bottom: 1rem;
+}
+
+.jea-bestsellers-heading-italic {
+  font-style: italic;
+  font-weight: 400;
+  color: #6D1028;
+}
+
+.jea-bestsellers-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #5a5864;
+  margin: 0 0 2rem 0;
+}
+
+/* Filter Tabs */
+.jea-bestsellers-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 6px;
+  background: rgba(245, 239, 230, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 40px;
+}
+
+.jea-bestseller-tab {
+  background: transparent;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #555361;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.jea-bestseller-tab:hover {
+  color: #6D1028;
+}
+
+.jea-bestseller-tab.active {
+  background: #6D1028;
+  color: #FAF7F2;
+  box-shadow: 0 4px 14px rgba(109, 16, 40, 0.25);
+}
+
+/* Grid */
+.jea-bestsellers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.6rem;
+  margin-bottom: 2.75rem;
+}
+
+.jea-bestseller-item {
+  display: flex;
+  height: 100%;
+}
+
+.jea-bestseller-item > article {
+  width: 100%;
+}
+
+/* Footer CTA Bar */
+.jea-bestsellers-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.jea-bestsellers-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #FAF7F2;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 0.8rem;
+  color: #3e3d45;
+  font-weight: 500;
+}
+
+.jea-bestsellers-rating-pill .star-icon {
+  color: #aa820a;
+}
+
+.jea-bestsellers-explore-btn {
+  background: #6D1028;
+  color: #FAF7F2;
+  border: 1px solid #6D1028;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 20px -5px rgba(109, 16, 40, 0.35);
+}
+
+.jea-bestsellers-explore-btn:hover {
+  background: #4a0718;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px -5px rgba(109, 16, 40, 0.45);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .jea-bestsellers-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .jea-bestsellers-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .jea-bestsellers-section {
+    padding: 2.25rem 1.25rem;
+  }
+  .jea-bestsellers-tabs {
+    border-radius: 18px;
+  }
+  .jea-bestseller-tab {
+    padding: 6px 14px;
+    font-size: 0.7rem;
+  }
+  .jea-bestsellers-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .jea-bestsellers-explore-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .jea-bestsellers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

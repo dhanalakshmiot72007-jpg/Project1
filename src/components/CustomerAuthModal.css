@@ -1,0 +1,486 @@
+/* ==========================================================================
+   JEA JEWELLERY — CUSTOMER AUTHENTICATION & PROFILE MODAL
+   ========================================================================== */
+
+.jea-auth-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 3, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+  animation: jeaFadeIn 0.25s ease;
+}
+
+.jea-auth-modal {
+  width: 100%;
+  max-width: 580px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #FFFDF9;
+  border-radius: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow:
+    0 30px 80px -15px rgba(34, 3, 11, 0.48),
+    0 10px 30px rgba(0, 0, 0, 0.16);
+  position: relative;
+  padding: 2.5rem 2.25rem;
+  margin: auto;
+  animation: jeaAuthModalScale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes jeaAuthModalScale {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.jea-auth-close-btn {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f5f2ed;
+  border: 1px solid #e7e2d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b3a40;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.jea-auth-close-btn:hover {
+  background: #6D1028;
+  color: #f7e7ce;
+  border-color: #6D1028;
+  transform: scale(1.05);
+}
+
+.jea-auth-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.jea-auth-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #6D1028;
+  margin-bottom: 0.45rem;
+}
+
+.jea-auth-gem-icon {
+  color: #aa820a;
+  font-size: 0.85rem;
+}
+
+.jea-auth-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.15rem);
+  font-weight: 500;
+  color: #1a1a1c;
+  margin-bottom: 0.45rem;
+}
+
+.jea-auth-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #6e6d7a;
+  margin: 0 auto;
+  max-width: 420px;
+}
+
+/* Mode Tabs (Sign In / Create Account) */
+.jea-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f5f0e8;
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid #e7e0d4;
+  margin-bottom: 1.5rem;
+}
+
+.jea-auth-tab-btn {
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6e6d7a;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.jea-auth-tab-btn.active {
+  background: #ffffff;
+  color: #6D1028;
+  box-shadow: 0 2px 8px rgba(34, 3, 11, 0.08);
+}
+
+.jea-auth-tab-btn:hover:not(.active) {
+  color: #1a1a1c;
+}
+
+/* Alert Banners */
+.jea-auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-bottom: 1.25rem;
+}
+
+.jea-auth-alert.danger {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #9f1239;
+}
+
+.jea-auth-alert.success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.jea-auth-alert-icon {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Form Input Extensions */
+.jea-auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.jea-auth-input {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  color: #1a1a1c;
+  background: #ffffff;
+  border: 1px solid #e2ddd5;
+  border-radius: 10px;
+  padding: 11px 40px 11px 40px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.jea-auth-input.no-left-icon {
+  padding-left: 14px;
+}
+
+.jea-auth-input:focus {
+  border-color: #6D1028;
+  box-shadow: 0 0 0 3px rgba(109, 16, 40, 0.12);
+}
+
+.jea-auth-input.is-invalid {
+  border-color: #e11d48;
+  background: #fff8f8;
+}
+
+.jea-auth-pwd-toggle {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #7b7886;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.jea-auth-pwd-toggle:hover {
+  color: #6D1028;
+}
+
+.jea-auth-switch-hint {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.82rem;
+  color: #6e6d7a;
+}
+
+.jea-auth-switch-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-left: 5px;
+  color: #6D1028;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.jea-auth-switch-link:hover {
+  color: #aa820a;
+}
+
+/* Profile Card */
+.jea-profile-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(109, 16, 40, 0.05), rgba(212, 175, 55, 0.12));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 14px;
+  margin-bottom: 1.25rem;
+}
+
+.jea-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.jea-profile-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6D1028, #9f1239);
+  color: #f7e7ce;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+}
+
+.jea-profile-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1a1a1c;
+  line-height: 1.2;
+}
+
+.jea-profile-email {
+  font-size: 0.78rem;
+  color: #6e6d7a;
+}
+
+.jea-profile-tier {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8f6b06;
+  background: #fef9ee;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.jea-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.jea-profile-stat-box {
+  background: #ffffff;
+  border: 1px solid #ede8e3;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.jea-profile-stat-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7b7886;
+}
+
+.jea-profile-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #6D1028;
+  margin-top: 2px;
+}
+
+.jea-profile-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.jea-btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid #dcd5ca;
+  background: #ffffff;
+  color: #6D1028;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.jea-btn-logout:hover {
+  background: #fff1f2;
+  border-color: #9f1239;
+}
+
+@media (max-width: 575px) {
+  .jea-auth-modal {
+    padding: 2rem 1.25rem;
+    border-radius: 18px;
+  }
+}
+
+/* Order History Section inside Customer Profile */
+.jea-order-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.jea-order-history-card {
+  background: #ffffff;
+  border: 1px solid #e7e0d4;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.jea-order-history-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #f0ebe3;
+}
+
+.jea-order-history-id {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #6D1028;
+}
+
+.jea-order-history-date {
+  font-size: 0.74rem;
+  color: #7b7886;
+}
+
+.jea-order-status-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef9ee;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #8f6b06;
+}
+
+.jea-order-status-badge.delivered {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.jea-order-status-badge.cancelled {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #9f1239;
+}
+
+.jea-order-history-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.jea-order-history-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: #2b2b30;
+}
+
+.jea-order-history-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e7e0d4;
+  font-size: 0.78rem;
+  color: #6e6d7a;
+}
+
+.jea-order-history-total {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1a1c;
+}
+
+.jea-order-history-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: #faf7f2;
+  border: 1px dashed #dfd7ca;
+  border-radius: 14px;
+  color: #6e6d7a;
+  font-size: 0.85rem;
+}

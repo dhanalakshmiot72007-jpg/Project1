@@ -711,13 +711,53 @@ export const PRODUCTS_DATA = [
   },
 ];
 
+// Helper to extract all possible string identifiers for a product (id, productId, _id)
+export const getProductIdCandidates = (product) => {
+  if (!product) return [];
+  const seen = new Set();
+  const candidates = [];
+  for (const raw of [product.id, product.productId, product._id]) {
+    if (raw !== undefined && raw !== null && raw !== '') {
+      const normalized = String(raw).trim();
+      if (normalized && !seen.has(normalized)) {
+        seen.add(normalized);
+        candidates.push(normalized);
+      }
+    }
+  }
+  return candidates;
+};
+
+// Helper to get the canonical string ID for a product
+export const getCanonicalProductId = (product) => {
+  return getProductIdCandidates(product)[0] || '';
+};
+
+// Helper to check if a product matches a given ID (across id, productId, _id)
+export const doesProductMatchId = (product, targetId) => {
+  if (!product || targetId === undefined || targetId === null || targetId === '') return false;
+  const normalizedTarget = String(targetId).trim();
+  if (!normalizedTarget) return false;
+  return getProductIdCandidates(product).includes(normalizedTarget);
+};
+
+// Helper to check whether a product is in a wishlist IDs array
+export const isProductInWishlist = (wishlistIds = [], product) => {
+  if (!Array.isArray(wishlistIds) || !product) return false;
+  const candidates = getProductIdCandidates(product);
+  if (candidates.length === 0) return false;
+  return wishlistIds.some((id) => candidates.includes(String(id).trim()));
+};
+
 // Helper to filter products by category ID
 export const getProductsByCategory = (categoryId) => {
   return PRODUCTS_DATA.filter((p) => p.category === categoryId);
 };
 
-// Helper to find a single product by ID
-export const getProductById = (productId) => {
-  return PRODUCTS_DATA.find((p) => p.id === productId);
+// Helper to find a single product by ID (supports id, productId, or _id)
+export const getProductById = (productId, catalog = PRODUCTS_DATA) => {
+  if (productId === undefined || productId === null || productId === '') return undefined;
+  const list = Array.isArray(catalog) ? catalog : PRODUCTS_DATA;
+  return list.find((p) => doesProductMatchId(p, productId));
 };
 
