@@ -1,34 +1,49 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import gsap from 'gsap';
-import { 
-  IoSearchOutline, 
-  IoBagOutline, 
-  IoCloseOutline, 
-  IoMenuOutline 
+import {
+  IoSearchOutline,
+  IoBagOutline,
+  IoCloseOutline,
+  IoMenuOutline
 } from 'react-icons/io5';
-import { 
-  BsArrowRight, 
-  BsChevronLeft, 
-  BsChevronRight, 
-  BsShieldCheck, 
-  BsGem, 
-  BsTruck, 
-  BsAward 
+import {
+  BsArrowRight,
+  BsChevronLeft,
+  BsChevronRight
 } from 'react-icons/bs';
-import { FiArrowUpRight, FiHeart, FiTrash2 } from 'react-icons/fi';
+import { FiArrowUpRight, FiHeart, FiTrash2, FiUser } from 'react-icons/fi';
 import AboutSection from './sections/AboutSection';
 import AboutPage from './sections/AboutPage';
 import FeaturedCollections from './sections/FeaturedCollections';
 import ConsultationModal from './sections/ConsultationModal';
+import WhyChooseUs from './sections/WhyChooseUs';
+import Bestsellers from './sections/Bestsellers';
+import NewArrivals from './sections/NewArrivals';
+import OurCraftsmanship from './sections/OurCraftsmanship';
+import CustomerReviews from './sections/CustomerReviews';
+import JewelleryCareGuide from './sections/JewelleryCareGuide';
+import FAQSection from './sections/FAQSection';
+import VirtualConsultation from './sections/VirtualConsultation';
+import ContactUs from './sections/ContactUs';
+import NewsletterSection from './sections/NewsletterSection';
+import Footer from './sections/Footer';
 import CategoryPage from './components/CategoryPage';
 import ProductDetailModal from './components/ProductDetailModal';
 import WishlistDrawer from './components/WishlistDrawer';
-import { 
-  CATEGORY_CONFIGS, 
-  PRODUCTS_DATA, 
-  getProductsByCategory, 
-  getProductById, 
-  formatINR 
+import CustomerAuthModal from './components/CustomerAuthModal';
+import CheckoutModal from './components/CheckoutModal';
+import AdminPortal from './admin/AdminPortal';
+import { customerService, productService, normalizeProduct } from './services/api';
+import {
+  CATEGORY_CONFIGS,
+  PRODUCTS_DATA,
+  getProductsByCategory,
+  getProductById,
+  getProductIdCandidates,
+  getCanonicalProductId,
+  doesProductMatchId,
+  isProductInWishlist,
+  formatINR
 } from './data/productsData';
 import './App.css';
 
@@ -113,6 +128,28 @@ const SEARCH_SUGGESTIONS = [
   { label: 'Tourbillon Timepieces', targetRoute: 'watches' },
 ];
 
+const normalizeWishlistIds = (rawList) => {
+  if (!Array.isArray(rawList)) return [];
+  const seen = new Set();
+  const normalized = [];
+
+  for (const entry of rawList) {
+    let id = '';
+    if (typeof entry === 'string' || typeof entry === 'number') {
+      id = String(entry).trim();
+    } else if (entry && typeof entry === 'object') {
+      id = getCanonicalProductId(entry);
+    }
+
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      normalized.push(id);
+    }
+  }
+
+  return normalized;
+};
+
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -122,6 +159,11 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLiked, setIsLiked] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [customer, setCustomer] = useState(() => customerService.getStoredCustomer());
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('login');
+  const [authProfileTab, setAuthProfileTab] = useState('profile');
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
   // Parse hash to determine route and product deep link
   const parseHash = () => {
@@ -133,6 +175,7 @@ export default function App() {
       return { route: null, productId: pId };
     }
 
+    if (hash === 'admin' || hash.startsWith('admin')) return { route: 'admin', productId: null };
     if (hash.includes('about')) return { route: 'about', productId: null };
     if (hash.includes('engagement') || hash.includes('bridal')) return { route: 'engagement-bridal', productId: null };
     if (hash.includes('watch')) return { route: 'watches', productId: null };
@@ -154,15 +197,56 @@ export default function App() {
     () => typeof window !== 'undefined' && window.location.hash.toLowerCase().includes('consultation')
   );
 
+  // Restore & verify customer session on mount if JWT exists
+  useEffect(() => {
+    const token = customerService.getStoredToken();
+    if (!token) return;
+
+    let active = true;
+    customerService
+      .getProfile()
+      .then((res) => {
+        if (active && res?.success && res.customer) {
+          setCustomer(res.customer);
+        }
+      })
+      .catch(() => {
+        customerService.clearStoredAuth();
+        if (active) setCustomer(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const openAuthModal = (mode = 'login', profileTab = 'profile') => {
+    setAuthModalMode(mode);
+    setAuthProfileTab(profileTab);
+    setIsAuthModalOpen(true);
+  };
+
+  const findKnownProductRef = useRef((id) => getProductById(id));
+
   // Synchronize route with hashchange and popstate events (supports browser back/forward)
   useEffect(() => {
     const handleHashChange = () => {
       const { route, productId } = parseHash();
       if (productId) {
-        const prod = getProductById(productId);
+        const prod = findKnownProductRef.current(productId);
         if (prod) {
           setSelectedProduct(prod);
           if (prod.category) setCurrentRoute(prod.category);
+        } else {
+          productService
+            .getProductById(productId)
+            .then((res) => {
+              if (res?.product) {
+                setSelectedProduct(res.product);
+                if (res.product.category) setCurrentRoute(res.product.category);
+              }
+            })
+            .catch(() => {});
         }
       } else {
         setSelectedProduct(null);
@@ -208,6 +292,12 @@ export default function App() {
     setCurrentRoute(route);
     setSelectedProduct(null);
 
+    if (route === 'admin') {
+      window.location.hash = '#admin';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (route === 'home') {
       if (targetId) {
         window.location.hash = `#${targetId}`;
@@ -240,11 +330,112 @@ export default function App() {
   const [wishlistIds, setWishlistIds] = useState(() => {
     try {
       const saved = localStorage.getItem('jea_wishlist_ids');
-      return saved ? JSON.parse(saved) : [];
+      return saved ? normalizeWishlistIds(JSON.parse(saved)) : [];
     } catch {
       return [];
     }
   });
+
+  // Backend API & session-cached products for resolving wishlist & deep-linked items
+  const [apiProducts, setApiProducts] = useState([]);
+  const [extraProducts, setExtraProducts] = useState([]);
+  const [apiCatalogLoaded, setApiCatalogLoaded] = useState(false);
+
+  const allKnownProducts = useMemo(() => {
+    return [...apiProducts, ...extraProducts, ...PRODUCTS_DATA];
+  }, [apiProducts, extraProducts]);
+
+  const findKnownProductById = useCallback(
+    (id) => getProductById(id, allKnownProducts),
+    [allKnownProducts]
+  );
+
+  useEffect(() => {
+    findKnownProductRef.current = findKnownProductById;
+  }, [findKnownProductById]);
+
+  // Fetch backend catalog on mount and when returning from admin portal
+  useEffect(() => {
+    if (currentRoute === 'admin') return;
+    let active = true;
+
+    productService
+      .getProducts()
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.products)) {
+          setApiProducts(res.products);
+        }
+        setApiCatalogLoaded(true);
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.warn('[JEA Atelier] Unable to preload backend products for wishlist:', err.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [currentRoute]);
+
+  // Resolve any wishlist IDs not yet found in local/catalog state directly from backend API
+  useEffect(() => {
+    const unresolvedIds = wishlistIds.filter((id) => !findKnownProductById(id));
+    if (unresolvedIds.length === 0) return;
+
+    let active = true;
+
+    Promise.allSettled(
+      unresolvedIds.map((id) =>
+        productService
+          .getProductById(id)
+          .then((res) => ({ id, product: res?.product || null }))
+          .catch((err) => ({ id, status: err?.status, error: err }))
+      )
+    ).then((results) => {
+      if (!active) return;
+
+      const resolvedProducts = [];
+      const notFoundIds = [];
+
+      for (const result of results) {
+        if (result.status !== 'fulfilled') continue;
+        const val = result.value;
+        if (val?.product) {
+          resolvedProducts.push(val.product);
+        } else if (val?.status === 404 && apiCatalogLoaded) {
+          notFoundIds.push(String(val.id).trim());
+        }
+      }
+
+      if (resolvedProducts.length > 0) {
+        setExtraProducts((prev) => {
+          const next = [...prev];
+          for (const prod of resolvedProducts) {
+            const pId = getCanonicalProductId(prod);
+            if (!pId) continue;
+            const existingIdx = next.findIndex((item) => doesProductMatchId(item, pId));
+            if (existingIdx > -1) {
+              next[existingIdx] = prod;
+            } else {
+              next.push(prod);
+            }
+          }
+          return next;
+        });
+      }
+
+      if (notFoundIds.length > 0) {
+        setWishlistIds((prev) =>
+          prev.filter((id) => !notFoundIds.includes(String(id).trim()))
+        );
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [wishlistIds, isWishlistOpen, apiCatalogLoaded, findKnownProductById]);
 
   // Save cart to localStorage
   useEffect(() => {
@@ -277,8 +468,8 @@ export default function App() {
     const pId = product.id || `item-${Date.now()}`;
     const pName = product.name || product.title;
     const pSub = product.subCategory || product.subtitle || 'Haute Joaillerie';
-    const pPrice = typeof product.price === 'number' 
-      ? product.price 
+    const pPrice = typeof product.price === 'number'
+      ? product.price
       : product.priceNumber || 185000;
     const pImage = product.image;
 
@@ -329,24 +520,51 @@ export default function App() {
 
   // Wishlist operations
   const handleToggleWishlist = (product) => {
-    if (!product || !product.id) return;
+    const canonicalId = getCanonicalProductId(product);
+    if (!canonicalId) return;
+
+    // Cache product immediately so newly added backend/category items appear in WishlistDrawer
+    const normalized = normalizeProduct(product);
+    if (normalized) {
+      setExtraProducts((prev) => {
+        const existingIdx = prev.findIndex((p) => doesProductMatchId(p, canonicalId));
+        if (existingIdx > -1) {
+          const next = [...prev];
+          next[existingIdx] = normalized;
+          return next;
+        }
+        return [...prev, normalized];
+      });
+    }
+
+    const candidateIds = getProductIdCandidates(product);
     setWishlistIds((prev) => {
-      if (prev.includes(product.id)) {
-        return prev.filter((id) => id !== product.id);
-      } else {
-        return [...prev, product.id];
+      const isAlreadySaved = prev.some((id) => candidateIds.includes(String(id).trim()));
+      if (isAlreadySaved) {
+        return prev.filter((id) => !candidateIds.includes(String(id).trim()));
       }
+      return [...prev, canonicalId];
     });
   };
 
   const wishlistProducts = useMemo(() => {
-    return wishlistIds.map((id) => getProductById(id)).filter(Boolean);
-  }, [wishlistIds]);
+    const seenCanonicalIds = new Set();
+    return wishlistIds
+      .map((id) => findKnownProductById(id))
+      .filter((product) => {
+        if (!product) return false;
+        const canonicalId = getCanonicalProductId(product);
+        if (!canonicalId || seenCanonicalIds.has(canonicalId)) return false;
+        seenCanonicalIds.add(canonicalId);
+        return true;
+      });
+  }, [wishlistIds, findKnownProductById]);
 
   // Product detail view handlers (with URL deep linking and browser back compatibility)
   const handleViewDetails = (product) => {
     setSelectedProduct(product);
-    window.history.pushState(null, '', `#product-${product.id}`);
+    const detailId = getCanonicalProductId(product) || product.id;
+    window.history.pushState(null, '', `#product-${detailId}`);
   };
 
   const handleCloseDetails = () => {
@@ -386,12 +604,12 @@ export default function App() {
         opacity: 0,
         duration: 1.0,
       })
-      .from('.jea-nav-link', {
-        y: -12,
-        opacity: 0,
-        stagger: 0.07,
-        duration: 0.65,
-      }, '-=0.6');
+        .from('.jea-nav-link', {
+          y: -12,
+          opacity: 0,
+          stagger: 0.07,
+          duration: 0.65,
+        }, '-=0.6');
 
       if (currentRoute === 'home') {
         tl.from(['.jea-eyebrow', '.jea-headline', '.jea-hero-description', '.jea-cta-group', '.jea-slider-indicator-box'], {
@@ -400,33 +618,33 @@ export default function App() {
           stagger: 0.12,
           duration: 0.95,
         }, '-=0.45')
-        .from('.jea-main-photo-card', {
-          scale: 0.93,
-          y: 35,
-          opacity: 0,
-          duration: 1.15,
-          ease: 'power2.out',
-        }, '-=0.85')
-        .from('.jea-overlap-photo-card', {
-          scale: 0.85,
-          x: 25,
-          y: 25,
-          opacity: 0,
-          duration: 1.0,
-          ease: 'back.out(1.4)',
-        }, '-=0.75')
-        .from('.jea-floating-seal', {
-          scale: 0.7,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'back.out(1.6)',
-        }, '-=0.7')
-        .from('.jea-trust-item', {
-          y: 18,
-          opacity: 0,
-          stagger: 0.08,
-          duration: 0.75,
-        }, '-=0.4');
+          .from('.jea-main-photo-card', {
+            scale: 0.93,
+            y: 35,
+            opacity: 0,
+            duration: 1.15,
+            ease: 'power2.out',
+          }, '-=0.85')
+          .from('.jea-overlap-photo-card', {
+            scale: 0.85,
+            x: 25,
+            y: 25,
+            opacity: 0,
+            duration: 1.0,
+            ease: 'back.out(1.4)',
+          }, '-=0.75')
+          .from('.jea-floating-seal', {
+            scale: 0.7,
+            opacity: 0,
+            duration: 0.7,
+            ease: 'back.out(1.6)',
+          }, '-=0.7')
+          .from('.jea-trust-item', {
+            y: 18,
+            opacity: 0,
+            stagger: 0.08,
+            duration: 0.75,
+          }, '-=0.4');
       }
     }, containerRef);
 
@@ -472,6 +690,10 @@ export default function App() {
 
   const activeSlide = CAMPAIGN_SLIDES[currentSlide];
 
+  if (currentRoute === 'admin') {
+    return <AdminPortal onBackToStore={() => navigateTo('home')} />;
+  }
+
   return (
     <div className="jea-page-wrapper">
       {/* Ambient background shimmer */}
@@ -480,7 +702,7 @@ export default function App() {
       {/* Main Centered White Container */}
       <main className="jea-main-container" ref={containerRef}>
         <div className="jea-inner-frame">
-          
+
           {/* ================= HEADER ================= */}
           <header className="jea-header">
             {/* Left: Search Button */}
@@ -498,8 +720,8 @@ export default function App() {
             </div>
 
             {/* Center: JEA Logo */}
-            <a 
-              href="#home" 
+            <a
+              href="#home"
               className="jea-logo-container"
               onClick={(e) => {
                 e.preventDefault();
@@ -511,8 +733,24 @@ export default function App() {
               <span className="jea-brand-subtitle">HAUTE JOAILLERIE</span>
             </a>
 
-            {/* Right: Wishlist, Shopping Bag & Mobile Menu Toggle */}
+            {/* Right: Account, Wishlist, Shopping Bag & Mobile Menu Toggle */}
             <div className="jea-header-right">
+              {/* Customer Account / Sign In Button */}
+              <button
+                type="button"
+                className={`jea-bag-btn jea-account-btn ${customer ? 'is-authenticated' : ''}`}
+                onClick={() => openAuthModal(customer ? 'profile' : 'login')}
+                aria-label={customer ? 'View customer profile' : 'Customer sign in or register'}
+                id="customer-account-btn"
+                title={customer ? `Signed in as ${customer.name}` : 'Client Sign In / Register'}
+              >
+                <div className="jea-bag-icon-wrapper">
+                  <FiUser className="jea-bag-icon" />
+                  {customer && <span className="jea-account-active-dot" />}
+                </div>
+                <span>{customer ? customer.name.split(' ')[0] : 'Sign In'}</span>
+              </button>
+
               {/* Wishlist Button */}
               <button
                 type="button"
@@ -684,6 +922,16 @@ export default function App() {
                 </a>
               );
             })}
+            <button
+              type="button"
+              className="jea-nav-link jea-mobile-account-link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openAuthModal(customer ? 'profile' : 'login');
+              }}
+            >
+              {customer ? `MY ACCOUNT (${customer.name.split(' ')[0]})` : 'SIGN IN / REGISTER'}
+            </button>
           </div>
 
           {/* ================= ROUTED VIEW CONTENT ================= */}
@@ -692,7 +940,7 @@ export default function App() {
               {/* ================= HERO SECTION ================= */}
               <section className="jea-hero-section">
                 <div className="row align-items-center g-4 g-lg-5">
-                  
+
                   {/* Left Hero Column */}
                   <div className="col-12 col-lg-6 jea-hero-left" ref={textColRef}>
                     <div className="jea-eyebrow">
@@ -775,7 +1023,7 @@ export default function App() {
                   {/* Right Hero Column: Dual Overlapping Photographs */}
                   <div className="col-12 col-lg-6 jea-hero-right" ref={imageStageRef}>
                     <div className="jea-image-stage">
-                      
+
                       {/* Floating Luxury Seal */}
                       <div className="jea-floating-seal">
                         <span className="jea-seal-dot" />
@@ -845,16 +1093,70 @@ export default function App() {
                 </div>
               </section>
 
-              {/* ================= ABOUT SECTION ================= */}
-              <AboutSection onDiscoverStory={() => navigateTo('about')} />
-
               {/* ================= FEATURED COLLECTIONS SECTION ================= */}
-              <FeaturedCollections 
+              <FeaturedCollections
                 onBookConsultation={() => setIsConsultationOpen(true)}
                 onSelectCollection={() => {
                   navigateTo('diamond-jewellery');
                 }}
               />
+
+              {/* ================= ABOUT SECTION ================= */}
+              <AboutSection onDiscoverStory={() => navigateTo('about')} />
+
+              {/* ================= 1. WHY CHOOSE US ================= */}
+              <WhyChooseUs
+                onExploreCreations={() => navigateTo('diamond-jewellery')}
+                onConsultConcierge={() => setIsConsultationOpen(true)}
+              />
+
+              {/* ================= 2. BESTSELLERS ================= */}
+              <Bestsellers
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToBag={handleAddToBag}
+                onViewDetails={handleViewDetails}
+                onExploreAll={() => navigateTo('diamond-jewellery')}
+              />
+
+              {/* ================= 3. NEW ARRIVALS ================= */}
+              <NewArrivals
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToBag={handleAddToBag}
+                onViewDetails={handleViewDetails}
+                onExploreNew={() => navigateTo('engagement-bridal')}
+              />
+
+              {/* ================= 4. OUR CRAFTSMANSHIP ================= */}
+              <OurCraftsmanship
+                onBookConsultation={() => setIsConsultationOpen(true)}
+              />
+
+              {/* ================= 5. CUSTOMER REVIEWS ================= */}
+              <CustomerReviews />
+
+              {/* ================= 6. JEWELLERY CARE GUIDE ================= */}
+              <JewelleryCareGuide
+                onBookCleaning={() => setIsConsultationOpen(true)}
+              />
+
+              {/* ================= 7. FAQ ================= */}
+              <FAQSection
+                onContactConcierge={() => {
+                  const el = document.getElementById('contact-us');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+              />
+
+              {/* ================= 8. VIRTUAL CONSULTATION ================= */}
+              <VirtualConsultation />
+
+              {/* ================= 9. CONTACT US ================= */}
+              <ContactUs />
+
+              {/* ================= 10. NEWSLETTER ================= */}
+              <NewsletterSection />
             </>
           )}
 
@@ -921,7 +1223,7 @@ export default function App() {
                 onBookConsultation={() => setIsConsultationOpen(true)}
                 onBackToHome={() => navigateTo('home')}
               />
-              <FeaturedCollections 
+              <FeaturedCollections
                 onBookConsultation={() => setIsConsultationOpen(true)}
                 onSelectCollection={() => {
                   window.scrollTo({ top: 350, behavior: 'smooth' });
@@ -930,40 +1232,8 @@ export default function App() {
             </>
           )}
 
-          {/* ================= LUXURY TRUST & HERITAGE BAR ================= */}
-          <footer className="jea-trust-bar">
-            <div className="jea-trust-item">
-              <BsGem className="jea-trust-icon" />
-              <div className="jea-trust-text-col">
-                <span className="jea-trust-title">Conflict-Free Diamonds</span>
-                <span className="jea-trust-desc">100% Kimberly Process compliant</span>
-              </div>
-            </div>
-
-            <div className="jea-trust-item">
-              <BsAward className="jea-trust-icon" />
-              <div className="jea-trust-text-col">
-                <span className="jea-trust-title">Master Atelier Craft</span>
-                <span className="jea-trust-desc">Hand-finished by Parisian jewelers</span>
-              </div>
-            </div>
-
-            <div className="jea-trust-item">
-              <BsTruck className="jea-trust-icon" />
-              <div className="jea-trust-text-col">
-                <span className="jea-trust-title">White-Glove Delivery</span>
-                <span className="jea-trust-desc">Complimentary & fully insured</span>
-              </div>
-            </div>
-
-            <div className="jea-trust-item">
-              <BsShieldCheck className="jea-trust-icon" />
-              <div className="jea-trust-text-col">
-                <span className="jea-trust-title">Lifetime Care & GIA</span>
-                <span className="jea-trust-desc">Certified authenticity guarantee</span>
-              </div>
-            </div>
-          </footer>
+          {/* ================= 11. FOOTER ================= */}
+          <Footer onNavigate={navigateTo} />
 
         </div>
       </main>
@@ -971,8 +1241,8 @@ export default function App() {
       {/* ================= SHOPPING BAG DRAWER ================= */}
       {isBagOpen && (
         <div className="jea-bag-backdrop" onClick={() => setIsBagOpen(false)}>
-          <aside 
-            className="jea-bag-drawer" 
+          <aside
+            className="jea-bag-drawer"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Shopping Bag"
@@ -1083,7 +1353,8 @@ export default function App() {
                   type="button"
                   className="jea-btn-primary w-100 justify-content-center"
                   onClick={() => {
-                    alert(`Thank you for your acquisition request of ${formatINR(cartTotal)}. Our Place Vendôme private concierge will contact you to coordinate insured delivery and payment verification.`);
+                    setIsBagOpen(false);
+                    setIsCheckoutOpen(true);
                   }}
                 >
                   <span>PROCEED TO SECURE CHECKOUT</span>
@@ -1101,7 +1372,13 @@ export default function App() {
         onClose={() => setIsWishlistOpen(false)}
         wishlistProducts={wishlistProducts}
         onRemoveFromWishlist={(id) => {
-          setWishlistIds((prev) => prev.filter((i) => i !== id));
+          const matchedProduct = findKnownProductById(id);
+          const idsToRemove = matchedProduct
+            ? getProductIdCandidates(matchedProduct)
+            : [String(id ?? '').trim()].filter(Boolean);
+          setWishlistIds((prev) =>
+            prev.filter((itemId) => !idsToRemove.includes(String(itemId).trim()))
+          );
         }}
         onMoveToBag={(item) => {
           handleAddToBag(item);
@@ -1116,7 +1393,7 @@ export default function App() {
         product={selectedProduct}
         isOpen={Boolean(selectedProduct)}
         onClose={handleCloseDetails}
-        isWishlisted={selectedProduct ? wishlistIds.includes(selectedProduct.id) : false}
+        isWishlisted={selectedProduct ? isProductInWishlist(wishlistIds, selectedProduct) : false}
         onToggleWishlist={handleToggleWishlist}
         onAddToBag={handleAddToBag}
         onBookConsultation={() => {
@@ -1125,7 +1402,7 @@ export default function App() {
       />
 
       {/* ================= ATELIER CONSULTATION MODAL ================= */}
-      <ConsultationModal 
+      <ConsultationModal
         isOpen={isConsultationOpen}
         onClose={() => {
           setIsConsultationOpen(false);
@@ -1135,8 +1412,36 @@ export default function App() {
         }}
       />
 
+      {/* ================= CUSTOMER AUTHENTICATION & PROFILE MODAL ================= */}
+      {isAuthModalOpen && (
+        <CustomerAuthModal
+          isOpen={isAuthModalOpen}
+          initialMode={authModalMode}
+          initialProfileTab={authProfileTab}
+          customer={customer}
+          wishlistCount={wishlistIds.length}
+          bagCount={cartCount}
+          onAuthSuccess={(authenticatedCustomer) => setCustomer(authenticatedCustomer)}
+          onLogoutSuccess={() => setCustomer(null)}
+          onClose={() => setIsAuthModalOpen(false)}
+        />
+      )}
+
+      {/* ================= DEMO CHECKOUT & ORDER CONFIRMATION MODAL ================= */}
+      {isCheckoutOpen && (
+        <CheckoutModal
+          key={customer?.id || customer?._id || 'guest'}
+          isOpen={isCheckoutOpen}
+          cartItems={cartItems}
+          cartTotal={cartTotal}
+          customer={customer}
+          onClose={() => setIsCheckoutOpen(false)}
+          onOrderSuccess={() => setCartItems([])}
+          onOpenSignIn={() => openAuthModal('login')}
+          onViewOrderHistory={() => openAuthModal('profile', 'orders')}
+        />
+      )}
+
     </div>
   );
 }
-// for testing
-ggghghg

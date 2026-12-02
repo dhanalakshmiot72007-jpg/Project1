@@ -1,0 +1,317 @@
+/* ==========================================================================
+   CUSTOMER REVIEWS (DEMO CONTENT) SECTION — JEA HAUTE JOAILLERIE
+   ========================================================================== */
+
+.jea-reviews-section {
+  background-color: #FFFDF9;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding: 3.5rem 2.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow: 
+    0 20px 50px -15px rgba(74, 7, 24, 0.05),
+    0 4px 15px -5px rgba(0, 0, 0, 0.02),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+.jea-reviews-section::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  right: -5%;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.jea-reviews-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.jea-reviews-header {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 2.75rem auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jea-reviews-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #6D1028;
+  margin-bottom: 1.15rem;
+}
+
+.jea-reviews-eyebrow-line {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #aa820a, #d4af37, transparent);
+  display: inline-block;
+}
+
+.jea-reviews-eyebrow-sparkle {
+  color: #d4af37;
+  font-size: 0.8rem;
+}
+
+.jea-reviews-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #1a1a1c;
+  letter-spacing: -0.015em;
+  margin-bottom: 1rem;
+}
+
+.jea-reviews-heading-italic {
+  font-style: italic;
+  font-weight: 400;
+  color: #6D1028;
+}
+
+.jea-reviews-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #5a5864;
+  margin: 0 0 1.25rem 0;
+}
+
+.jea-reviews-demo-badge {
+  background: rgba(109, 16, 40, 0.07);
+  border: 1px dashed rgba(109, 16, 40, 0.3);
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+
+.jea-reviews-demo-badge span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6D1028;
+}
+
+/* Reviews Grid */
+.jea-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+  margin-bottom: 2.75rem;
+}
+
+.jea-review-card {
+  background: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 18px;
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px -10px rgba(74, 7, 24, 0.05);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.jea-review-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 18px 45px -12px rgba(74, 7, 24, 0.1);
+}
+
+.jea-review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.jea-quote-icon {
+  font-size: 1.6rem;
+  color: rgba(212, 175, 55, 0.45);
+}
+
+.jea-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.star-icon {
+  color: #aa820a;
+  font-size: 0.95rem;
+}
+
+.jea-review-text {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: #2a2930;
+  margin: 0 0 1.25rem 0;
+  flex-grow: 1;
+}
+
+.jea-review-piece-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(247, 231, 206, 0.4);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  padding: 6px 12px;
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+  align-self: flex-start;
+}
+
+.piece-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #aa820a;
+  letter-spacing: 0.1em;
+}
+
+.piece-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1a1a1c;
+}
+
+.jea-review-card-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.25), transparent);
+  margin-bottom: 1.25rem;
+}
+
+.jea-review-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6D1028 0%, #4a0718 100%);
+  color: #f7e7ce;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  flex-shrink: 0;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.author-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.author-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1a1a1c;
+}
+
+.demo-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #6D1028;
+  letter-spacing: 0.08em;
+}
+
+.author-loc {
+  font-size: 0.74rem;
+  color: #7a7886;
+}
+
+/* Summary Bar */
+.jea-reviews-summary-bar {
+  background: linear-gradient(135deg, #FAF7F2 0%, #F5EFE6 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.summary-val {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #6D1028;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+}
+
+.summary-lbl {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #555361;
+}
+
+.summary-sep {
+  width: 1px;
+  height: 38px;
+  background: rgba(212, 175, 55, 0.35);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .jea-reviews-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-sep {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .jea-reviews-section {
+    padding: 2.25rem 1.25rem;
+  }
+  .jea-review-card {
+    padding: 1.6rem 1.4rem;
+  }
+  .jea-reviews-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    padding: 1.5rem 1rem;
+  }
+}
+

@@ -1,0 +1,288 @@
+/* ==========================================================================
+   NEW ARRIVALS SECTION — JEA HAUTE JOAILLERIE
+   ========================================================================== */
+
+.jea-new-section {
+  background-color: #FFFDF9;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding: 3.5rem 2.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow: 
+    0 20px 50px -15px rgba(74, 7, 24, 0.05),
+    0 4px 15px -5px rgba(0, 0, 0, 0.02),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+.jea-new-section::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  right: -8%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(109, 16, 40, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.jea-new-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.jea-new-header {
+  text-align: center;
+  max-width: 840px;
+  margin: 0 auto 2.75rem auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.jea-new-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #6D1028;
+  margin-bottom: 1.15rem;
+}
+
+.jea-new-eyebrow-line {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #aa820a, #d4af37, transparent);
+  display: inline-block;
+}
+
+.jea-new-eyebrow-sparkle {
+  color: #d4af37;
+  font-size: 0.85rem;
+}
+
+.jea-new-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #1a1a1c;
+  letter-spacing: -0.015em;
+  margin-bottom: 1rem;
+}
+
+.jea-new-heading-italic {
+  font-style: italic;
+  font-weight: 400;
+  color: #6D1028;
+}
+
+.jea-new-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #5a5864;
+  margin: 0;
+}
+
+/* Spotlight Editorial Box */
+.jea-new-spotlight {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 2.5rem;
+  background: linear-gradient(135deg, #FAF7F2 0%, #F5EFE6 100%);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 20px;
+  padding: 2.25rem;
+  margin-bottom: 2.75rem;
+  align-items: center;
+  box-shadow: 0 16px 40px -15px rgba(74, 7, 24, 0.08);
+}
+
+.jea-new-spotlight-visual {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.15);
+}
+
+.jea-new-spotlight-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.jea-new-spotlight:hover .jea-new-spotlight-img {
+  transform: scale(1.04);
+}
+
+.jea-new-spotlight-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #6D1028;
+  color: #FAF7F2;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 5px 12px;
+  border-radius: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.jea-new-spotlight-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.jea-new-spotlight-sub {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+  color: #aa820a;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.jea-new-spotlight-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+  color: #1a1a1c;
+  line-height: 1.2;
+  margin: 0 0 1rem 0;
+}
+
+.jea-new-spotlight-desc {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #555361;
+  margin: 0 0 1.25rem 0;
+}
+
+.jea-new-spotlight-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.spec-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6D1028;
+  background: rgba(109, 16, 40, 0.06);
+  border: 1px solid rgba(109, 16, 40, 0.18);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.jea-new-btn-primary {
+  align-self: flex-start;
+  background: #6D1028;
+  color: #FAF7F2;
+  border: 1px solid #6D1028;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 20px -5px rgba(109, 16, 40, 0.35);
+}
+
+.jea-new-btn-primary:hover {
+  background: #4a0718;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px -5px rgba(109, 16, 40, 0.45);
+}
+
+/* Grid */
+.jea-new-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  margin-bottom: 2.5rem;
+}
+
+.jea-new-grid-item {
+  display: flex;
+  height: 100%;
+}
+
+.jea-new-grid-item > article {
+  width: 100%;
+}
+
+/* Footer */
+.jea-new-footer {
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.jea-new-explore-all-btn {
+  background: transparent;
+  color: #6D1028;
+  border: 1px solid #6D1028;
+  padding: 12px 26px;
+  border-radius: 30px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.jea-new-explore-all-btn:hover {
+  background: #6D1028;
+  color: #FAF7F2;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .jea-new-spotlight {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .jea-new-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .jea-new-section {
+    padding: 2.25rem 1.25rem;
+  }
+  .jea-new-spotlight {
+    padding: 1.5rem;
+  }
+  .jea-new-grid {
+    grid-template-columns: 1fr;
+  }
+  .jea-new-btn-primary,
+  .jea-new-explore-all-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+

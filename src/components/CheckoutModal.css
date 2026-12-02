@@ -1,0 +1,325 @@
+/* ==========================================================================
+   JEA JEWELLERY — DEMO CHECKOUT & ORDER CONFIRMATION MODAL
+   ========================================================================== */
+
+.jea-checkout-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 3, 8, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 2150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+  animation: jeaFadeIn 0.25s ease;
+}
+
+.jea-checkout-modal {
+  width: 100%;
+  max-width: 860px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #FFFDF9;
+  border-radius: 24px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  box-shadow:
+    0 30px 80px -15px rgba(34, 3, 11, 0.5),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+  position: relative;
+  padding: 2.25rem;
+  margin: auto;
+  animation: jeaAuthModalScale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jea-checkout-close-btn {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f5f2ed;
+  border: 1px solid #e7e2d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b3a40;
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.jea-checkout-close-btn:hover {
+  background: #6D1028;
+  color: #f7e7ce;
+  border-color: #6D1028;
+  transform: scale(1.05);
+}
+
+.jea-checkout-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.jea-checkout-guest-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(109, 16, 40, 0.05), rgba(212, 175, 55, 0.12));
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 1.25rem;
+  font-size: 0.82rem;
+  color: #3b3a40;
+}
+
+.jea-checkout-signin-link {
+  background: #6D1028;
+  color: #f7e7ce;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.jea-checkout-signin-link:hover {
+  background: #8f1636;
+}
+
+.jea-checkout-section-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #1a1a1c;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #ece6dc;
+}
+
+/* Demo Payment Options */
+.jea-demo-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.jea-demo-payment-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2ddd5;
+  background: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #2b2b30;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.jea-demo-payment-option.active {
+  border-color: #6D1028;
+  background: rgba(109, 16, 40, 0.05);
+  color: #6D1028;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px rgba(109, 16, 40, 0.12);
+}
+
+.jea-demo-notice {
+  background: #fef9ee;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: #7c5c06;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+/* Order Summary Card */
+.jea-checkout-summary-card {
+  background: #faf7f2;
+  border: 1px solid #e8e1d5;
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.jea-checkout-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+.jea-checkout-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ece6dc;
+}
+
+.jea-checkout-item-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.jea-checkout-item-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #e5dfd5;
+  flex-shrink: 0;
+}
+
+.jea-checkout-item-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.jea-checkout-item-name {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1a1a1c;
+  line-height: 1.25;
+}
+
+.jea-checkout-item-qty {
+  font-size: 0.75rem;
+  color: #6e6d7a;
+}
+
+.jea-checkout-item-price {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6D1028;
+  white-space: nowrap;
+}
+
+.jea-checkout-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid #dfd7ca;
+  margin-top: 0.5rem;
+}
+
+.jea-checkout-total-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.jea-checkout-total-val {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #6D1028;
+}
+
+/* Order Confirmation View */
+.jea-order-success-card {
+  text-align: center;
+  padding: 0.75rem 0.5rem;
+}
+
+.jea-order-success-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6D1028, #9f1239);
+  color: #f7e7ce;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+  border: 2px solid #d4af37;
+  box-shadow: 0 10px 25px rgba(109, 16, 40, 0.25);
+}
+
+.jea-order-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef9ee;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #6D1028;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.jea-order-confirm-grid {
+  text-align: left;
+  background: #faf7f2;
+  border: 1px solid #e8e1d5;
+  border-radius: 16px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.jea-order-confirm-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5ddd0;
+  font-size: 0.82rem;
+}
+
+.jea-order-confirm-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7b7886;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.jea-order-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .jea-checkout-modal {
+    padding: 1.5rem 1.15rem;
+    border-radius: 18px;
+  }
+  .jea-demo-payment-grid,
+  .jea-order-confirm-meta {
+    grid-template-columns: 1fr;
+  }
+}

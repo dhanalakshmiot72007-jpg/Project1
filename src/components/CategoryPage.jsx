@@ -7,9 +7,12 @@ import {
   BsFilter, 
   BsSearch, 
   BsX,
-  BsChevronLeft
+  BsChevronLeft,
+  BsArrowClockwise
 } from 'react-icons/bs';
 import ProductCard from './ProductCard';
+import { productService } from '../services/api';
+import { isProductInWishlist } from '../data/productsData';
 import './CategoryPage.css';
 
 export default function CategoryPage({
@@ -27,13 +30,94 @@ export default function CategoryPage({
   const [sortBy, setSortBy] = useState('featured');
   const containerRef = useRef(null);
 
+  // Dynamic products state fetched from backend MongoDB API
+  const [dynamicProducts, setDynamicProducts] = useState(products);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [isUsingFallback, setIsUsingFallback] = useState(false);
+
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  // Fetch products dynamically from backend Express/MongoDB API
+  useEffect(() => {
+    if (!categoryConfig?.id) return;
+    let isCancelled = false;
+
+    const loadCategoryProducts = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const data = await productService.getProductsByCategory(categoryConfig.id);
+        if (isCancelled) return;
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
+          setDynamicProducts(data.products);
+          setIsUsingFallback(false);
+        } else if (products && products.length > 0) {
+          // Use static products as fallback if backend is empty
+          setDynamicProducts(products);
+          setIsUsingFallback(true);
+        } else {
+          setDynamicProducts([]);
+          setIsUsingFallback(false);
+        }
+      } catch (err) {
+        if (isCancelled) return;
+        console.warn(`[JEA Atelier] Backend catalog unreachable for ${categoryConfig.id}:`, err.message);
+        setError(err.message || 'Unable to connect to the Maison atelier catalog server.');
+        // Gracefully fall back to static products so the luxury experience is never disrupted
+        if (products && products.length > 0) {
+          setDynamicProducts(products);
+          setIsUsingFallback(true);
+        } else {
+          setDynamicProducts([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadCategoryProducts();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [categoryConfig?.id, products]);
+
+  const handleRetryConnection = () => {
+    if (!categoryConfig?.id) return;
+    setIsLoading(true);
+    setError(null);
+    productService.getProductsByCategory(categoryConfig.id)
+      .then((data) => {
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
+          setDynamicProducts(data.products);
+          setIsUsingFallback(false);
+        } else if (products && products.length > 0) {
+          setDynamicProducts(products);
+          setIsUsingFallback(true);
+        }
+      })
+      .catch((err) => {
+        setError(err.message || 'Connection failed');
+        if (products && products.length > 0) {
+          setDynamicProducts(products);
+          setIsUsingFallback(true);
+        }
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  };
+
   // Subtle GSAP entrance animation for category products
   useEffect(() => {
+    if (isLoading) return;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
 
@@ -52,11 +136,11 @@ export default function CategoryPage({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [selectedSubCat, sortBy, categoryConfig.id]);
+  }, [selectedSubCat, sortBy, categoryConfig.id, isLoading]);
 
-  // Filter & Sort Logic
+  // Filter & Sort Logic applied to dynamically fetched products
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = [...dynamicProducts];
 
     // 1. Subcategory filter
     if (selectedSubCat !== 'All') {
@@ -70,7 +154,7 @@ export default function CategoryPage({
       const q = searchKeyword.toLowerCase();
       result = result.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
+          p.name?.toLowerCase().includes(q) ||
           p.subCategory?.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q) ||
           p.gemstone?.toLowerCase().includes(q) ||
@@ -88,7 +172,7 @@ export default function CategoryPage({
     }
 
     return result;
-  }, [products, selectedSubCat, searchKeyword, sortBy]);
+  }, [dynamicProducts, selectedSubCat, searchKeyword, sortBy]);
 
   const handleResetFilters = () => {
     setSelectedSubCat('All');
@@ -149,11 +233,11 @@ export default function CategoryPage({
             className={`jea-subcat-pill ${selectedSubCat === 'All' ? 'is-active' : ''}`}
             onClick={() => setSelectedSubCat('All')}
           >
-            All Creations ({products.length})
+            All Creations ({dynamicProducts.length})
           </button>
 
           {categoryConfig.subCategories?.map((subCat) => {
-            const count = products.filter(
+            const count = dynamicProducts.filter(
               (p) => p.subCategory?.toLowerCase() === subCat.toLowerCase()
             ).length;
 
@@ -199,7 +283,7 @@ export default function CategoryPage({
         {/* Right side: Count & Sort Dropdown */}
         <div className="jea-cat-controls-right">
           <span className="jea-cat-results-count">
-            Showing <strong>{filteredProducts.length}</strong> of {products.length} Creations
+            Showing <strong>{filteredProducts.length}</strong> of {dynamicProducts.length} Creations
           </span>
 
           <div className="jea-cat-sort-wrapper">
@@ -220,6 +304,23 @@ export default function CategoryPage({
           </div>
         </div>
       </div>
+
+      {/* Non-blocking Notice Banner if Fallback is in use */}
+      {isUsingFallback && error && (
+        <div className="jea-cat-notice-banner" role="status">
+          <span>
+            ✦ Displaying Place Vendôme archive creations while connecting to the live database server.
+          </span>
+          <button
+            type="button"
+            className="jea-cat-notice-retry-btn"
+            onClick={handleRetryConnection}
+          >
+            <BsArrowClockwise style={{ marginRight: '4px' }} />
+            Retry Connection
+          </button>
+        </div>
+      )}
 
       {/* Active Filter Pill Tags */}
       {isFiltered && (
@@ -271,8 +372,71 @@ export default function CategoryPage({
         </div>
       )}
 
-      {/* Product Grid or Empty State */}
-      {filteredProducts.length === 0 ? (
+      {/* 1. LOADING STATE */}
+      {isLoading && (
+        <div className="jea-cat-loading-container" aria-live="polite" aria-busy="true">
+          <div className="jea-cat-loading-status">
+            <BsGem className="jea-cat-loading-gem" />
+            <span className="jea-cat-loading-text">
+              Curating creations from Place Vendôme atelier database...
+            </span>
+          </div>
+          <div className="row g-4 jea-cat-product-grid">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="col-12 col-sm-6 col-lg-4 col-xl-3 d-flex">
+                <div className="jea-skeleton-card">
+                  <div className="jea-skeleton-image" />
+                  <div className="jea-skeleton-content">
+                    <div className="jea-skeleton-line short" />
+                    <div className="jea-skeleton-line title" />
+                    <div className="jea-skeleton-line price" />
+                    <div className="jea-skeleton-line btn" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 2. ERROR STATE (When failed and no products available) */}
+      {!isLoading && error && dynamicProducts.length === 0 && (
+        <div className="jea-cat-error-state" role="alert">
+          <div className="jea-cat-empty-icon-box">
+            <BsGem className="jea-cat-empty-gem" />
+          </div>
+          <h3 className="jea-cat-empty-title">Atelier Server Connection Offline</h3>
+          <p className="jea-cat-empty-text">
+            {error || 'Unable to load creations dynamically from the boutique database. Please verify the backend Express server is running on port 5000.'}
+          </p>
+          <div className="d-flex justify-content-center gap-3 flex-wrap">
+            <button
+              type="button"
+              className="jea-cat-empty-reset-btn"
+              onClick={handleRetryConnection}
+            >
+              <BsArrowClockwise style={{ marginRight: '6px' }} />
+              <span>Retry Connection</span>
+            </button>
+            {products.length > 0 && (
+              <button
+                type="button"
+                className="jea-cat-fallback-btn"
+                onClick={() => {
+                  setDynamicProducts(products);
+                  setError(null);
+                  setIsUsingFallback(true);
+                }}
+              >
+                <span>View Maison Archive</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 3. EMPTY STATE (When connected successfully, but no filter matches) */}
+      {!isLoading && (!error || dynamicProducts.length > 0) && filteredProducts.length === 0 && (
         <div className="jea-cat-empty-state">
           <div className="jea-cat-empty-icon-box">
             <BsGem className="jea-cat-empty-gem" />
@@ -290,13 +454,16 @@ export default function CategoryPage({
             <span>Reset All Filters</span>
           </button>
         </div>
-      ) : (
+      )}
+
+      {/* 4. POPULATED PRODUCT GRID */}
+      {!isLoading && filteredProducts.length > 0 && (
         <div className="row g-4 jea-cat-product-grid">
           {filteredProducts.map((prod) => (
-            <div key={prod.id} className="col-12 col-sm-6 col-lg-4 col-xl-3 d-flex">
+            <div key={prod.id || prod._id} className="col-12 col-sm-6 col-lg-4 col-xl-3 d-flex">
               <ProductCard
                 product={prod}
-                isWishlisted={wishlistIds.includes(prod.id)}
+                isWishlisted={isProductInWishlist(wishlistIds, prod)}
                 onToggleWishlist={onToggleWishlist}
                 onAddToBag={onAddToBag}
                 onViewDetails={onViewDetails}
